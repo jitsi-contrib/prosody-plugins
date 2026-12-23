@@ -4,6 +4,10 @@ This module is an authentication provider for `Prosody` which supports `Matrix`
 and standard `Jitsi` token at the same time. The module senses the type of the
 token and handles it depending on its type.
 
+## Requirements
+
+This module needs `jitsi-meet` from 2026-02-23 or later.
+
 ## Installation
 
 - Copy the module into the Prosody plugins folder. It's the following folder on
@@ -26,6 +30,13 @@ token and handles it depending on its type.
     app_id="myappid"
     -- Application secret for standard Jitsi token
     app_secret="myappsecret"
+
+    -- (optional) Accepted issuers (`iss`) for standard Jitsi token. Only app_id
+    -- is accepted by default. It is not used for Matrix token.
+    -- asap_accepted_issuers = { "myappid", "myotherissuer" }
+
+    -- (optional) Allow the clients without a token. Defaults to false.
+    -- allow_empty_token = true
 
     -- Base URL to the matrix user verification service (without ending slash).
     uvs_base_url = "https://uvs.example.com"
@@ -82,6 +93,29 @@ token and handles it depending on its type.
   Component "conference.meet.mydomain.com" "muc"
     modules_enabled = {
       "matrix_lobby_bypass";
+    }
+  ```
+
+- Strict participant ID check (optional)
+
+  Jitsi's `muc_resource_validate` module can check that participants join the
+  room with the ID given by the server, not with an ID of their own choice. This
+  strict check is enabled by `anonymous_strict = true` and it runs only for the
+  authentication methods in `anonymous_auth_methods`.
+
+  If you use the strict check, add `hybrid_matrix_token` to this list. Otherwise
+  it is skipped for the users of this module.
+
+  _/etc/prosody/conf.d/meet.mydomain.com.cfg.lua_
+
+  ```lua
+  Component "conference.meet.mydomain.com" "muc"
+    anonymous_strict = true
+    anonymous_auth_methods = {
+      "anonymous";
+      "jitsi-anonymous";
+      "token";
+      "hybrid_matrix_token";
     }
   ```
 
