@@ -6,7 +6,7 @@
 -- and handles it depending on its type.
 -- -----------------------------------------------------------------------------
 local async = require "util.async"
-local basexx = require 'basexx'
+local base64 = require "util.encodings".base64
 local cjson_safe  = require 'cjson.safe'
 local formdecode = require "util.http".formdecode
 local generate_uuid = require "util.uuid".generate
@@ -130,6 +130,40 @@ function provider.delete_user(_username)
     return nil
 end
 
+local url64_to_base64 = { ["-"] = "+", ["_"] = "/" }
+
+-- Returns nil if the data is not a valid base64url string.
+local function from_url64(data)
+    data = data:gsub("=+$", "")
+    if data:find("[^%w%-_]") then return nil end
+
+    local padding = string.rep("=", -#data % 4)
+    return base64.decode(data:gsub("[-_]", url64_to_base64) .. padding)
+end
+
+local base32_alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+
+-- Case insensitive. Returns nil if the data is not a valid base32 string.
+local function from_base32(data)
+    local bytes = {}
+    local buffer, bits = 0, 0
+
+    for char in data:upper():gmatch("[^=]") do
+        local index = base32_alphabet:find(char, 1, true)
+        if not index then return nil end
+
+        buffer = buffer * 32 + index - 1
+        bits = bits + 5
+        if bits >= 8 then
+            bits = bits - 8
+            table.insert(bytes, string.char(math.floor(buffer / 2 ^ bits)))
+            buffer = buffer % 2 ^ bits
+        end
+    end
+
+    return table.concat(bytes)
+end
+
 local function split_token(token)
     local segments = {}
     for seg in string.gmatch(token, "([^.]+)") do
@@ -145,14 +179,14 @@ local function parse_token(token)
     local segments = split_token(token)
     if #segments ~= 3 then return nil, nil, nil end
 
-    local header, err1 = cjson_safe.decode(basexx.from_url64(segments[1]))
+    local header, err1 = cjson_safe.decode(from_url64(segments[1]))
     if err1 then return nil, nil, nil end
 
-    local payload, err2 = cjson_safe.decode(basexx.from_url64(segments[2]))
+    local payload, err2 = cjson_safe.decode(from_url64(segments[2]))
     if err2 then return nil, nil, nil end
 
-    local sign, err3 = basexx.from_url64(segments[3])
-    if err3 then return nil, nil, nil end
+    local sign = from_url64(segments[3])
+    if not sign then return nil, nil, nil end
 
     return header, payload, sign
 end
@@ -291,7 +325,7 @@ local function matrix_handler(session, payload)
         return false, "bad-request", "Matrix room ID must be given"
     end
 
-    local decodedRoomId = basexx.from_base32(session.jitsi_room or "")
+    local decodedRoomId = from_base32(session.jitsi_room or "")
     if decodedRoomId ~= payload.context.matrix.room_id then
         module:log("warn", "Jitsi and Matrix rooms don't match")
         session.auth_token = nil
