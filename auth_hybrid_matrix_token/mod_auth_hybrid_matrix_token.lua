@@ -8,7 +8,6 @@
 local async = require "util.async"
 local base64 = require "util.encodings".base64
 local cjson_safe  = require 'cjson.safe'
-local formdecode = require "util.http".formdecode
 local generate_uuid = require "util.uuid".generate
 local http = require "net.http"
 local json = require "util.json"
@@ -71,42 +70,6 @@ local measure_post_auth_fail = module:measure('post_auth_fail', 'counter')
 local provider = {}
 
 local host = module.host
-
--- Extract 'token' and 'room' params from URL when session is created
-function init_session(event)
-    local session, request = event.session, event.request
-    local query = request.url.query
-    local token = nil
-
-    -- extract token from Authorization header
-    if request.headers["authorization"] then
-        -- assumes the header value starts with "Bearer "
-        token = request.headers["authorization"]:sub(
-            8,
-            #request.headers["authorization"]
-        )
-    end
-
-    -- allow override of token via query parameter
-    if query ~= nil then
-        local params = formdecode(query)
-
-        if params then
-            session.jitsi_room = params.room
-
-            if params.token then
-                token = params.token
-            end
-        end
-    end
-
-    -- in either case set auth_token in the session
-    session.auth_token = token
-    session.user_agent_header = request.headers['user_agent']
-end
-
-module:hook_global("bosh-session", init_session)
-module:hook_global("websocket-session", init_session)
 
 module:hook("pre-resource-unbind", function(event)
     local session = event.session
@@ -337,7 +300,7 @@ local function matrix_handler(session, payload)
         return false, "bad-request", "Matrix room ID must be given"
     end
 
-    local decodedRoomId = from_base32(session.jitsi_room or "")
+    local decodedRoomId = from_base32(session.jitsi_web_query_room or "")
     if decodedRoomId ~= payload.context.matrix.room_id then
         module:log("warn", "Jitsi and Matrix rooms don't match")
         session.auth_token = nil
