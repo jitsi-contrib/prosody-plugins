@@ -329,6 +329,10 @@ local function matrix_handler(session, payload)
 
     session.jitsi_meet_context_matrix = payload.context.matrix
 
+    -- The token of Element is for all rooms. Limit the session to the verified
+    -- room, mod_token_verification checks it when the user joins.
+    session.jitsi_meet_room = session.jitsi_web_query_room:lower()
+
     return true, nil, nil
 end
 
