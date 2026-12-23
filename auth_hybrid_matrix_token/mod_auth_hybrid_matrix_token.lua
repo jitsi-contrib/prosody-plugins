@@ -15,7 +15,8 @@ local json = require "util.json"
 local new_sasl = require "util.sasl".new
 local sasl = require "util.sasl"
 local sessions = prosody.full_sessions
-local token_util = module:require "token/util".new(module)
+local Util = module:require "token/util"
+local token_util = Util.new(module)
 
 -- no token configuration
 if token_util == nil then
@@ -37,9 +38,10 @@ if issuer then
     uvsIssuer = string.format("%s", issuer)
 end
 
--- Adding the uvsIssuer in the token_util's accepted issuers
-local issuers = { token_util.appId, uvsIssuer }
-token_util:set_asap_accepted_issuers(issuers)
+-- The Matrix tokens have their own accepted issuers. The standard tokens use
+-- asap_accepted_issuers.
+local matrix_token_util = Util.new(module)
+matrix_token_util:set_asap_accepted_issuers({ token_util.appId, uvsIssuer })
 
 local uvsUrl = module:get_option("uvs_base_url", nil)
 if uvsUrl == nil then
@@ -300,7 +302,7 @@ local function matrix_handler(session, payload)
     end
 
     session.public_key = "notused"
-    local res, error, reason = token_util:process_and_verify_token(session)
+    local res, error, reason = matrix_token_util:process_and_verify_token(session)
     if res == false then
         module:log(
             "warn",
