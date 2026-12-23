@@ -108,6 +108,16 @@ end
 module:hook_global("bosh-session", init_session)
 module:hook_global("websocket-session", init_session)
 
+module:hook("pre-resource-unbind", function(event)
+    local session = event.session
+
+    prosody.events.fire_event("jitsi-pre-session-unbind", {
+        jid = session.full_jid,
+        session = session,
+        error = event.error
+    })
+end, 11)
+
 function provider.test_password(_username, _password)
     return nil, "Password based auth not supported"
 end
