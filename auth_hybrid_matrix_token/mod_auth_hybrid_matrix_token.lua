@@ -22,6 +22,13 @@ if token_util == nil then
     return
 end
 
+-- With allow_empty_token = true, a client with no token can log in.
+if token_util.set_allow_empty_token then
+    token_util:set_allow_empty_token(
+        module:get_option_boolean("allow_empty_token", false)
+    )
+end
+
 module:depends("jitsi_session")
 
 local uvsIssuer = "*"
