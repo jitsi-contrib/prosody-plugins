@@ -32,6 +32,10 @@
 
   Automatically start recording when the moderator comes into the room.
 
+- [kick duplicate user](kick_duplicate_user/)
+
+  Keeps only the latest connection of a token user in a room.
+
 - [lobby autostart](lobby_autostart/)
 
   Automatically enables the lobby for all rooms.
