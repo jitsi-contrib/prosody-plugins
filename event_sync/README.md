@@ -143,8 +143,10 @@ with JSON payload containing:
 - occupant
   - occupant_jid
   - joined_at
-  - name (from JWT user context; or from MUC presence if `include_presence_fallback` is enabled)
-  - email (from JWT user context; or from MUC presence if `include_presence_fallback` is enabled)
+  - name (from JWT user context; or from MUC presence if
+    `include_presence_fallback` is enabled)
+  - email (from JWT user context; or from MUC presence if
+    `include_presence_fallback` is enabled)
   - id (if JWT token auth used. Taken from user context.)
 
 Main room example:
@@ -208,8 +210,10 @@ with JSON payload containing:
   - occupant_jid
   - joined_at
   - left_at
-  - name (from JWT user context; or from MUC presence if `include_presence_fallback` is enabled)
-  - email (from JWT user context; or from MUC presence if `include_presence_fallback` is enabled)
+  - name (from JWT user context; or from MUC presence if
+    `include_presence_fallback` is enabled)
+  - email (from JWT user context; or from MUC presence if
+    `include_presence_fallback` is enabled)
   - id (if JWT token auth used. Taken from user context.)
 
 Main room example:

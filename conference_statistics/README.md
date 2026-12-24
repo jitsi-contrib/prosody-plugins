@@ -44,19 +44,19 @@ main-room links used by current Jitsi modules and falls back to
 
 ## Participant identity
 
-The preferred participant identifier is `context.user.id` from the JWT. If it
-is unavailable, the component falls back to the endpoint or occupant ID.
+The preferred participant identifier is `context.user.id` from the JWT. If it is
+unavailable, the component falls back to the endpoint or occupant ID.
 
 Totals are accumulated online per participant and are not stored as connection
 or state-change timelines. Overlapping main-room, breakout-room, or reconnect
 connections use reference-counted effective state, so their durations are not
 counted twice.
 
-`rejoin_count` is incremented when a JWT-identified participant joins with a
-new endpoint ID after all previous connections have ended. Moving between
-rooms with an endpoint ID already seen for that participant is not a rejoin.
-Without a stable JWT user ID, a new endpoint ID is a new participant and cannot
-be reliably correlated as a rejoin.
+`rejoin_count` is incremented when a JWT-identified participant joins with a new
+endpoint ID after all previous connections have ended. Moving between rooms with
+an endpoint ID already seen for that participant is not a rejoin. Without a
+stable JWT user ID, a new endpoint ID is a new participant and cannot be
+reliably correlated as a rejoin.
 
 Focus, Jibri, Jigasi, transcribers and health-check rooms are excluded.
 
@@ -121,13 +121,13 @@ counting stops once it is reached and a `limit_reached` error is recorded. Poll
 and vote counts are bounded by Jitsi's own limit of 128 polls per room.
 
 Content is user-supplied conference material rather than a statistic and the
-resulting document is a durable off-box copy of it. Enabling either option
-makes the endpoint operator responsible for its retention and deletion.
+resulting document is a durable off-box copy of it. Enabling either option makes
+the endpoint operator responsible for its retention and deletion.
 
 Each public chat entry contains the stanza/message ID, timestamp, room ID and
-JID, sender participant and endpoint IDs, sender display name, and message
-body. Messages from the main room and breakout rooms are stored in the same
-`chat` array.
+JID, sender participant and endpoint IDs, sender display name, and message body.
+Messages from the main room and breakout rooms are stored in the same `chat`
+array.
 
 A message body longer than `max_chat_message_length` is truncated at a UTF-8
 character boundary. Chat content dominates the memory this component holds, so
@@ -358,32 +358,31 @@ Restart Prosody after installing the module:
 systemctl restart prosody.service
 ```
 
-This is a standalone component. Do **not** add
-`conference_statistics_component` to the MUC `modules_enabled` list or to
-`XMPP_MUC_MODULES`.
+This is a standalone component. Do **not** add `conference_statistics_component`
+to the MUC `modules_enabled` list or to `XMPP_MUC_MODULES`.
 
 ## Configuration
 
-| Option | Required | Default | Description |
-| --- | --- | --- | --- |
-| `muc_component` | yes | none | JID of the main conference MUC component. |
-| `breakout_component` | yes | none | JID of the breakout-room MUC component. |
-| `api_prefix` | yes | none | Endpoint base URL without a trailing slash. |
-| `api_timeout` | no | `20` | HTTP request timeout in seconds. |
-| `api_retry_count` | no | `3` | Additional attempts after the initial request. |
-| `api_retry_delay` | no | `1` | Delay between attempts in seconds. |
-| `api_headers` | no | `{}` | Additional HTTP request headers. |
-| `api_should_retry_for_code` | no | 408, 429, 5xx | Function deciding which HTTP status codes are retryable. |
-| `include_chat_content` | no | `false` | Collect chat message bodies. Counts are reported either way. |
-| `include_poll_content` | no | `false` | Collect poll questions, options and named voters. Counts are reported either way. |
-| `max_chat_messages` | no | `2000` | Maximum collected public chat messages per meeting. |
-| `max_chat_message_length` | no | `4096` | Maximum collected bytes per chat message body. |
-| `max_tracked_connections` | no | `10000` | Maximum accepted participant connection sessions per meeting. |
-| `max_errors` | no | `1000` | Maximum distinct error entries per meeting. |
+| Option                      | Required | Default       | Description                                                                       |
+| --------------------------- | -------- | ------------- | --------------------------------------------------------------------------------- |
+| `muc_component`             | yes      | none          | JID of the main conference MUC component.                                         |
+| `breakout_component`        | yes      | none          | JID of the breakout-room MUC component.                                           |
+| `api_prefix`                | yes      | none          | Endpoint base URL without a trailing slash.                                       |
+| `api_timeout`               | no       | `20`          | HTTP request timeout in seconds.                                                  |
+| `api_retry_count`           | no       | `3`           | Additional attempts after the initial request.                                    |
+| `api_retry_delay`           | no       | `1`           | Delay between attempts in seconds.                                                |
+| `api_headers`               | no       | `{}`          | Additional HTTP request headers.                                                  |
+| `api_should_retry_for_code` | no       | 408, 429, 5xx | Function deciding which HTTP status codes are retryable.                          |
+| `include_chat_content`      | no       | `false`       | Collect chat message bodies. Counts are reported either way.                      |
+| `include_poll_content`      | no       | `false`       | Collect poll questions, options and named voters. Counts are reported either way. |
+| `max_chat_messages`         | no       | `2000`        | Maximum collected public chat messages per meeting.                               |
+| `max_chat_message_length`   | no       | `4096`        | Maximum collected bytes per chat message body.                                    |
+| `max_tracked_connections`   | no       | `10000`       | Maximum accepted participant connection sessions per meeting.                     |
+| `max_errors`                | no       | `1000`        | Maximum distinct error entries per meeting.                                       |
 
-Network failures and timeouts are always retryable while attempts remain.
-Other 4xx responses are final unless the configured retry predicate includes
-them. Reaching a safety limit records a `limit_reached` error in the payload.
+Network failures and timeouts are always retryable while attempts remain. Other
+4xx responses are final unless the configured retry predicate includes them.
+Reaching a safety limit records a `limit_reached` error in the payload.
 
 ## Jitsi Helm example
 
@@ -425,12 +424,12 @@ prosody:
         end
 ```
 
-If `XMPP_CONFIGURATION` already contains another component, append this block
-to the same YAML value. Do not declare `XMPP_CONFIGURATION` twice.
+If `XMPP_CONFIGURATION` already contains another component, append this block to
+the same YAML value. Do not declare `XMPP_CONFIGURATION` twice.
 
 The module file is mounted as
-`/prosody-plugins-custom/mod_conference_statistics_component.lua`; the
-component block loads it by the provider name `conference_statistics_component`.
+`/prosody-plugins-custom/mod_conference_statistics_component.lua`; the component
+block loads it by the provider name `conference_statistics_component`.
 
 ## Operational characteristics
 
@@ -444,11 +443,11 @@ component block loads it by the provider name `conference_statistics_component`.
 - There is no persistent spool. A Prosody restart or exhausted delivery retries
   can cause statistics to be lost.
 - The component executes in the Prosody process and is not process-isolated.
-  Final JSON assembly and encoding are synchronous, so very large payloads
-  still consume Prosody memory and CPU at conference finalization.
+  Final JSON assembly and encoding are synchronous, so very large payloads still
+  consume Prosody memory and CPU at conference finalization.
 - If all delivery attempts fail, the endpoint cannot receive the final
-  `delivery_exhausted` error because no persistent spool or second error sink
-  is configured. The failure is written to the Prosody log.
+  `delivery_exhausted` error because no persistent spool or second error sink is
+  configured. The failure is written to the Prosody log.
 
 Safety limits should be selected according to the expected conference size and
 chat activity. Chat content will normally dominate memory use after participant

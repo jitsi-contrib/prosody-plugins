@@ -11,8 +11,8 @@ a frozen second participant until the server notices that it is gone.
 It also means that a user can't be in the same room from two devices or two tabs
 at the same time. The one that joined last stays.
 
-> **Warning**: `context.user.id` must be unique for each user. If different users
-> have the same `id` in their tokens, they kick each other.
+> **Warning**: `context.user.id` must be unique for each user. If different
+> users have the same `id` in their tokens, they kick each other.
 
 Occupants without a `context.user.id`, such as guests, `jicofo` and `jibri`, are
 ignored.
